@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Sora | Software Engineering & Rhythm Games</title>
+<meta name="theme-color" content="#0a0505">
+<link rel="icon" type="image/jpeg" href="krull2.jpg">
+
+<!-- Google Fonts & Maple Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.3.0/500.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.3.0/600.css" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<!-- Three.js Import Map for the PSP Model -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+
+<!-- Initialize works for PSP Screen -->
+<script>
+  window.SK_WORKS = [
+    { 
+      vid: 'fool.mp4',       // Video file to play
+      img: '',               // Empty string is now perfectly safe
+      link: '' 
+    },
+    { 
+      img: 'nishc.jpeg',              
+      link: '' 
+    },
+    { 
+      vid: 'hid.mp4',       // Video file to play
+      img: '',               // Empty string is now perfectly safe
+      link: '' 
+    },
+    { 
+      img: 'yuki.jpg', 
+      link: 'https://osu.ppy.sh/users/29659725' 
+    }
+  ];
+</script>
+</head>
+<body>
+
+<!-- Splash Intro Screen -->
+<div id="splash" aria-hidden="true">
+  <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+    <div class="splash-ring"></div>
+    <div class="splash-ring"></div>
+    <div class="splash-ring"></div>
+    <img class="splash-avatar" src="krull2.jpg" alt="">
+  </div>
+  <div class="splash-name">Sora</div>
+  <div class="splash-sub">Software Engineer</div>
+  <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+</div>
+
+<!-- Ambient Glow Orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Background Canvas: Blood Particles & Bats -->
+<canvas id="net" aria-hidden="true"></canvas>
+
+<div class="container">
+  
+  <!-- LEFT: Hero Profile Bento Card -->
+  <div class="bento-card profile-hero" id="card-hero">
+    <div class="sheen"></div>
+    <div class="profile-top">
+      
+      <!-- Live Status Badge (Updated by Lanyard) -->
+      <div class="status-badge dnd" id="discord-status-badge">
+        <span class="status-dot"></span>
+        <span id="discord-status-text">Do Not Disturb</span>
+      </div>
+
+      <div class="avatar-container">
+        <img class="avatar-img" src="krull2.jpg" alt="Sora Avatar">
+        <div class="avatar-status-pip dnd" id="avatar-pip" title="Discord Status"></div>
+      </div>
+
+      <h1 class="name-title">Sora Yuki</h1>
+      <div class="tagline-pill">Code. Rhythm. Vampire aesthetics. <span class="heart">🦇</span></div>
+    </div>
+
+    <!-- Live Clock -->
+    <div class="clock-widget">
+      <span>🕒</span> <span id="live-clock">00:00:00 UTC+8</span>
+    </div>
+
+    <!-- Live Discord Presence / Lanyard API -->
+    <div class="discord-activity-card" id="lanyard-card">
+      <div class="discord-header">
+        <div class="discord-user-info">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M20.3 5.4A17.5 17.5 0 0 0 15.9 4c-.2.4-.5.9-.6 1.3a16.5 16.5 0 0 0-4.8 0A9 9 0 0 0 9.8 4a17.6 17.6 0 0 0-4.4 1.4C2.6 9 1.9 12.5 2.2 16a17.7 17.7 0 0 0 5.3 2.7c.4-.6.8-1.2 1.1-1.9-.6-.2-1.2-.5-1.7-.9l.4-.3c3.3 1.5 6.9 1.5 10.2 0l.4.3c-.5.4-1.1.7-1.7.9.3.7.7 1.3 1.1 1.9a17.6 17.6 0 0 0 5.3-2.7c.4-4-.6-7.5-2.3-10.6ZM9.7 13.9c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm4.7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+          <span class="discord-tag-pill">sora_haruki</span>
+        </div>
+        <div class="device-badges" id="device-badges">
+          <span title="Desktop App">💻</span>
+        </div>
+      </div>
+
+      <div class="custom-status-text" id="discord-custom-status" style="display:none;">
+        <span id="custom-emoji">💬</span>
+        <span id="custom-status-val">...</span>
+      </div>
+
+      <div class="activity-body" id="activity-body">
+        <div class="activity-icon-wrap" id="activity-icon-wrap">
+          <img class="activity-icon" id="activity-icon" src="krull2.jpg" alt="Activity">
+        </div>
+        <div class="activity-details">
+          <span class="activity-type" id="activity-type">SANGUINEM STATUS</span>
+          <span class="activity-name" id="activity-name">Loading Presence...</span>
+          <span class="activity-state" id="activity-state">Awaiting connection</span>
+          <span class="activity-time" id="activity-time">Live</span>
+        </div>
+      </div>
+
+      <div class="spotify-progress-wrap" id="spotify-progress-wrap" style="display:none;">
+        <div class="spotify-progress-bar">
+          <div class="spotify-progress-fill" id="spotify-fill"></div>
+        </div>
+        <div class="spotify-timestamps">
+          <span id="spotify-cur">0:00</span>
+          <span id="spotify-tot">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio Media Player -->
+    <div class="media-player">
+      <audio id="bgm" src="theme.mp3" loop preload="auto"></audio>
+      <div class="track-info">
+        <span class="track-name">✨ Music</span>
+      </div>
+      <button class="sound-toggle" id="soundToggle" aria-label="Toggle sound" type="button">
+        <!-- Play Icon -->
+        <svg class="icon-on" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06c3.39.9 5.5 3.9 5.5 6.71s-2.11 5.81-5.5 6.71v2.06c4.5-.93 7.5-4.7 7.5-8.77s-3-7.84-7.5-8.77Z"/></svg>
+        <!-- Pause Icon -->
+        <svg class="icon-off" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3Zm13.06-1.94-1.41 1.41L16.17 12l-1.52 1.53 1.41 1.41L17.59 13l1.53 1.53 1.41-1.41L19 11.59l1.53-1.53-1.41-1.41L17.59 10.17 16.06 8.66Z"/></svg>
+      </button>
+    </div>
+
+    <!-- Social Buttons Grid -->
+    <div class="social-grid">
+      <a class="social-btn" href="https://github.com/Sora1206" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.02-.01-1.86-2.78.62-3.37-1.22-3.37-1.22-.46-1.19-1.11-1.51-1.11-1.51-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+      <a class="social-btn" href="https://www.twitch.tv/soraa_iki" target="_blank" rel="noopener" aria-label="Twitch">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143h-1.715zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+      </a>
+      <a class="social-btn" href="https://www.tiktok.com/@sora_yukki" target="_blank" rel="noopener" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82a4.28 4.28 0 0 1-3.36-1.5V4h-2.62v13.1a2.7 2.7 0 1 1-2.19-2.66V11.9a5.3 5.3 0 1 0 4.81 5.28V9.4a6.9 6.9 0 0 0 4.36 1.56V8.36c-.34 0-.68-.03-1-.09Z"/></svg>
+      </a>
+      <a class="social-btn" href="https://osu.ppy.sh/users/29659725" target="_blank" rel="noopener" aria-label="osu!">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- RIGHT: Bento Grid Dashboard -->
+  <div class="bento-right">
+
+    <!-- About Me (Span 2) -->
+    <div class="bento-card span-2" id="card-about" style="z-index: 2;">
+      <div class="sheen"></div>
+      <div class="bento-header">
+        <div class="bento-header-title">
+          <span>About Me</span>
+        </div>
+      </div>
+      <div class="shrine-content">
+        I'm <strong>Sora</strong>, a Software Engineering student specializing in the Digital Technology Software Track
+         .Beyond coding, I have a deep interest in cybersecurity, CTF challenges, and I absolutely love playing rhythm games.
+      </div>
+    </div>
+    
+    <!-- System Specs Card (Span 1) -->
+    <div class="bento-card" id="card-specs" style="z-index: 2;">
+      <div class="sheen"></div>
+      <div class="bento-header">
+        <div class="bento-header-title">
+          <span>System & Dev Setup</span>
+        </div>
+      </div>
+      <div class="specs-tiles" style="display: flex; flex-direction: column;">
+        <div class="spec-tile" style="width: 100%;">
+          <span class="spec-label">Host Machine</span>
+          <span class="spec-val spec-highlight">Acer Nitro 5</span>
+        </div>
+        <div class="spec-tile" style="width: 100%;">
+          <span class="spec-label">Core Stack</span>
+          <span class="spec-val">Larper codex</span>
+        </div>
+        <div class="spec-tile" style="width: 100%;">
+          <span class="spec-label">Graphics Card</span>
+          <span class="spec-val spec-pink">RTX 3050 4GB</span>
+        </div>
+        <div class="spec-tile" style="width: 100%;">
+          <span class="spec-label">Display</span>
+          <span class="spec-val spec-highlight">1080p @ 240Hz</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- osu! Profile Card (Span 1) -->
+    <div class="bento-card" id="card-osu" style="z-index: 2;">
+      <div class="sheen"></div>
+      <div class="bento-header">
+        <div class="bento-header-title">
+          <span>osu! Player</span>
+        </div>
+        <span style="font-size:0.72rem; color:var(--accent-rose); font-family:'Maple Mono', monospace;">STD</span>
+      </div>
+      <div class="osu-card-content">
+        <p style="font-size: 0.84rem; line-height: 1.5; color: var(--text-muted);">
+          Competitive standard mode player aiming on a 240Hz display. Watch your neck.
+        </p>
+        <div class="osu-profile-row">
+          <div class="osu-meta">
+            <span class="osu-username">-SoraYuki-</span>
+            <span class="osu-id-tag">UID: #29659725</span>
+          </div>
+          <a class="osu-open-btn" href="https://osu.ppy.sh/users/29659725" target="_blank" rel="noopener">
+            <span>View Profile</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PSP 3D Model & Embedded Visualizer Showcase (Span 2) -->
+    <div class="bento-card span-2 machine-card" id="card-psp" style="position: relative; min-height: 450px; padding: 0; overflow: hidden; z-index: 2;">
+      <div class="sheen"></div>
+      
+      <!-- Audio Visualizer Embedded in PSP Card -->
+      <canvas id="viz" aria-hidden="true"></canvas>
+
+      <div class="machine" style="width: 100%; height: 100%; position: absolute; inset: 0; z-index: 4;">
+        <div class="machine__stage" style="width: 100%; height: 100%;">
+          <canvas id="pspCanvas" style="width: 100%; height: 100%; display: block; outline: none;"></canvas>
+        </div>
+        
+    </div>
+
+  </div>
+</div>
+
+<!-- Interactive Toast -->
+<div id="toast">Copied Discord tag!</div>
+
+<script src="main.js"></script>
+<script type="module" src="psp.js"></script>
+</body>
+</html>
